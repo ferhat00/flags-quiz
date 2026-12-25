@@ -15,4 +15,4 @@ The Playwright journey uses Chromium. Install it with `npx playwright install ch
 
 ## Play
 
-`npm run dev` prints a local address. Open that address in a browser on the same computer.
+Double-click `Play Flags Quiz.command`, or run `npm run dev` and open the local address it prints. Both stay on this computer.

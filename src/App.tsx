@@ -12,6 +12,8 @@ import { feedbackSpeech, questionSpeech, speak } from "./speech";
 import {
   addPlayer,
   animalFor,
+  MAX_NAME_LENGTH,
+  MAX_PLAYERS,
   clearSavedGame,
   loadPlayers,
   loadScores,
@@ -311,11 +313,11 @@ function Home({
           <input
             id="player-name"
             value={draft}
-            maxLength={12}
+            maxLength={MAX_NAME_LENGTH}
             autoComplete="off"
             onChange={(event) => onDraft(event.target.value)}
           />
-          <button type="submit" className="primary" disabled={!draft.trim() || players.length >= 8}>
+          <button type="submit" className="primary" disabled={!draft.trim() || players.length >= MAX_PLAYERS}>
             Add
           </button>
         </div>
@@ -324,7 +326,7 @@ function Home({
             {formError}
           </p>
         )}
-        {players.length >= 8 && <p>8 players already. Hold to delete one.</p>}
+        {players.length >= MAX_PLAYERS && <p>{MAX_PLAYERS} players already. Hold to delete one.</p>}
       </form>
       <div className="toggles">
         <button

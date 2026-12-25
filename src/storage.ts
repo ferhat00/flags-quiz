@@ -31,7 +31,7 @@ export function animalFor(id: string): Animal {
 export function addPlayer(players: readonly Player[], rawName: string): { players: Player[]; error?: string } {
   const name = [...rawName.trim()].slice(0, MAX_NAME_LENGTH).join("");
   if (!name) return { players: [...players], error: "Type a name." };
-  if (players.length >= MAX_PLAYERS) return { players: [...players], error: "8 players already." };
+  if (players.length >= MAX_PLAYERS) return { players: [...players], error: `${MAX_PLAYERS} players already.` };
   if (players.some((player) => player.name.toLowerCase() === name.toLowerCase())) {
     return { players: [...players], error: "That name is already playing." };
   }

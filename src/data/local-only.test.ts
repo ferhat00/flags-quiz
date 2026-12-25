@@ -17,7 +17,7 @@ describe("local only", () => {
   it("ships no public game address and no Pages deploy workflow", () => {
     const hosted = ["github", ".io"].join("");
     const pagesTask = ["deploy", "pages"].join("-");
-    for (const file of ["README.md", "AGENTS.md", "index.html", ...filesIn("src")]) {
+    for (const file of ["README.md", "AGENTS.md", "index.html", "Play Flags Quiz.command", ...filesIn("src")]) {
       expect(readFileSync(file, "utf8").toLowerCase().includes(hosted), file).toBe(false);
     }
     for (const file of filesIn(".github")) {

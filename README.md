@@ -6,10 +6,15 @@ It runs only on the computer where you install it. It does not offer a public li
 
 ## Play
 
-1. Install Node.js 22.
-2. Run `npm install`.
-3. Run `npm run dev`.
-4. Open the local address the command prints.
+Double-click `Play Flags Quiz.command`. A terminal window opens, the game starts on this computer, and the browser opens. Leave that window open while playing. Close it to stop the game.
+
+Node.js 22 is needed once. If it is missing, the window says so.
+
+The same start from a terminal:
+
+1. Run `npm install` the first time.
+2. Run `npm run dev`.
+3. Open the local address the command prints.
 
 Add a name, pick a level, and press a country name. There is no timer and no typing. A right answer makes the next flag harder. A miss makes it easier and takes no points. Eight of ten right earns a star.
 

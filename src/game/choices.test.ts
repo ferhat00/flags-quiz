@@ -7,9 +7,12 @@ describe("choices", () => {
     const easy = poolFor("easy");
     const japan = easy.find((country) => country.code === "JP");
     if (!japan) throw new Error("Japan missing from Easy");
-    const easyChoices = buildChoices(japan, "easy", easy, () => 0);
+    // South Korea is index 16 once Japan is removed. Returning 16 selects it unless the lookalike ban removes it first.
+    const pickSouthKorea = (length: number) => (length > 16 ? 16 : 0);
+    const easyChoices = buildChoices(japan, "easy", easy, pickSouthKorea);
     expect(easyChoices).toHaveLength(3);
     expect(easyChoices.some((country) => country.code === "JP")).toBe(true);
+    expect(easyChoices.some((country) => country.code === "KR")).toBe(false);
     const pals = new Set(lookalikesFor("JP"));
     expect(easyChoices.filter((country) => country.code !== "JP").every((country) => !pals.has(country.code))).toBe(true);
     expect(buildChoices(poolFor("medium")[0], "medium", poolFor("medium"), () => 0)).toHaveLength(4);
