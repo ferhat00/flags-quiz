@@ -1,0 +1,91 @@
+import type { ScoreRow } from "./game/leaderboard";
+
+export type Animal = { id: string; emoji: string; label: string };
+
+export const ANIMALS: Animal[] = [
+  { id: "fox", emoji: "🦊", label: "Fox" },
+  { id: "panda", emoji: "🐼", label: "Panda" },
+  { id: "frog", emoji: "🐸", label: "Frog" },
+  { id: "lion", emoji: "🦁", label: "Lion" },
+  { id: "penguin", emoji: "🐧", label: "Penguin" },
+  { id: "koala", emoji: "🐨", label: "Koala" },
+  { id: "tiger", emoji: "🐯", label: "Tiger" },
+  { id: "rabbit", emoji: "🐰", label: "Rabbit" },
+];
+
+export type Player = { id: string; name: string; animalId: string };
+
+export type Settings = { sound: boolean; voice: boolean };
+
+const PLAYERS_KEY = "flags-quiz-players";
+const SCORES_KEY = "flags-quiz-scores";
+const SETTINGS_KEY = "flags-quiz-settings";
+
+export const MAX_PLAYERS = 8;
+export const MAX_NAME_LENGTH = 12;
+
+export function animalFor(id: string): Animal {
+  return ANIMALS.find((animal) => animal.id === id) ?? ANIMALS[0];
+}
+
+export function addPlayer(players: readonly Player[], rawName: string): { players: Player[]; error?: string } {
+  const name = [...rawName.trim()].slice(0, MAX_NAME_LENGTH).join("");
+  if (!name) return { players: [...players], error: "Type a name." };
+  if (players.length >= MAX_PLAYERS) return { players: [...players], error: "8 players already." };
+  if (players.some((player) => player.name.toLowerCase() === name.toLowerCase())) {
+    return { players: [...players], error: "That name is already playing." };
+  }
+  const used = new Set(players.map((player) => player.animalId));
+  const animal = ANIMALS.find((entry) => !used.has(entry.id)) ?? ANIMALS[0];
+  return {
+    players: [...players, { id: crypto.randomUUID(), name, animalId: animal.id }],
+  };
+}
+
+export function loadPlayers(): Player[] {
+  return readJson(PLAYERS_KEY, []);
+}
+
+export function savePlayers(players: readonly Player[]): void {
+  writeJson(PLAYERS_KEY, players);
+}
+
+export function loadScores(): ScoreRow[] {
+  return readJson(SCORES_KEY, []);
+}
+
+export function saveScores(scores: readonly ScoreRow[]): void {
+  writeJson(SCORES_KEY, scores);
+}
+
+export function loadSettings(): Settings {
+  return { sound: true, voice: true, ...readJson(SETTINGS_KEY, {}) };
+}
+
+export function saveSettings(settings: Settings): void {
+  writeJson(SETTINGS_KEY, settings);
+}
+
+export function clearSavedGame(): void {
+  writeJson(PLAYERS_KEY, []);
+  writeJson(SCORES_KEY, []);
+}
+
+function readJson<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return fallback;
+    return JSON.parse(raw) as T;
+  } catch {
+    // A blocked browser store must not stop the round.
+    return fallback;
+  }
+}
+
+function writeJson(key: string, value: unknown): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // A blocked browser store must not stop the round.
+  }
+}
