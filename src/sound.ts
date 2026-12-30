@@ -38,3 +38,9 @@ export function playRetry(): void {
     tone(frequency, ctx.currentTime + index * 0.12, 0.2, 0.05);
   });
 }
+
+export function playPop(): void {
+  const ctx = context();
+  if (!ctx) return;
+  tone(659.25, ctx.currentTime, 0.12, 0.06);
+}

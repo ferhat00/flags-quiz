@@ -3,10 +3,14 @@ import type { Country } from "./data/countries";
 import { flagUrl } from "./data/flags";
 import { LEVELS, LEVEL_ORDER, nextLevel, poolFor, type Level } from "./data/pools";
 import { buildChoices } from "./game/choices";
-import { formatScoreDate, placeScore, type ScoreRow } from "./game/leaderboard";
+import { Board } from "./Board";
+import { placeScore, type ScoreRow } from "./game/leaderboard";
 import { scoreAnswer } from "./game/points";
 import { bandOf, nextBand, pickFlag } from "./game/round";
 import { HoldButton } from "./HoldButton";
+import { SpeakerIcon, StarIcon } from "./icons";
+import { PhonicsGame, type PhonicsStart } from "./phonics/PhonicsGame";
+import { dropStickers } from "./phonics/stickers";
 import { playCheer, playRetry } from "./sound";
 import { feedbackSpeech, questionSpeech, speak } from "./speech";
 import {
@@ -18,14 +22,18 @@ import {
   loadPlayers,
   loadScores,
   loadSettings,
+  loadStickers,
   savePlayers,
   saveScores,
   saveSettings,
+  saveStickers,
   type Player,
   type Settings,
 } from "./storage";
 
-type Screen = "home" | "levels" | "play" | "result" | "board";
+type Screen = "home" | "levels" | "play" | "result" | "board" | "phonics";
+
+type Tab = "flags" | "phonics";
 
 type Round = {
   level: Level;
@@ -74,6 +82,8 @@ function startRound(level: Level): Round {
 
 export function App() {
   const [screen, setScreen] = useState<Screen>("home");
+  const [tab, setTab] = useState<Tab>("flags");
+  const [phonicsStart, setPhonicsStart] = useState<PhonicsStart>("levels");
   const [players, setPlayers] = useState<Player[]>(() => loadPlayers());
   const [scores, setScores] = useState<ScoreRow[]>(() => loadScores());
   const [settings, setSettings] = useState<Settings>(() => loadSettings());
@@ -111,6 +121,7 @@ export function App() {
     const next = players.filter((entry) => entry.id !== id);
     setPlayers(next);
     savePlayers(next);
+    saveStickers(dropStickers(loadStickers(), id));
     if (player?.id === id) setPlayer(null);
   }
 
@@ -125,7 +136,22 @@ export function App() {
 
   function openLevels(nextPlayer: Player) {
     setPlayer(nextPlayer);
-    setScreen("levels");
+    if (tab === "phonics") {
+      setPhonicsStart("levels");
+      setScreen("phonics");
+    } else setScreen("levels");
+  }
+
+  function openBoard() {
+    if (tab === "phonics") {
+      setPhonicsStart("board");
+      setScreen("phonics");
+    } else setScreen("board");
+  }
+
+  function switchTab(next: Tab) {
+    window.speechSynthesis?.cancel();
+    setTab(next);
   }
 
   function begin(level: Level) {
@@ -197,6 +223,8 @@ export function App() {
     <main>
       {screen === "home" && (
         <Home
+          tab={tab}
+          onTab={switchTab}
           players={players}
           draft={draft}
           formError={formError}
@@ -207,7 +235,15 @@ export function App() {
           onDelete={removePlayer}
           onReset={resetAll}
           onSettings={updateSettings}
-          onBoard={() => setScreen("board")}
+          onBoard={openBoard}
+        />
+      )}
+      {screen === "phonics" && (
+        <PhonicsGame
+          player={player}
+          start={phonicsStart}
+          settings={settings}
+          onHome={() => setScreen("home")}
         />
       )}
       {screen === "levels" && player && (
@@ -240,6 +276,7 @@ export function App() {
       {screen === "board" && (
         <Board
           level={boardLevel}
+          levels={LEVEL_ORDER.map((id) => ({ id, label: LEVELS[id].label }))}
           rows={boardRows}
           onLevel={setBoardLevel}
           onHome={() => setScreen("home")}
@@ -251,6 +288,8 @@ export function App() {
 }
 
 function Home({
+  tab,
+  onTab,
   players,
   draft,
   formError,
@@ -263,6 +302,8 @@ function Home({
   onSettings,
   onBoard,
 }: {
+  tab: Tab;
+  onTab: (tab: Tab) => void;
   players: Player[];
   draft: string;
   formError: string;
@@ -277,79 +318,121 @@ function Home({
 }) {
   return (
     <section className="screen">
-      <p className="eyebrow">A quiet game</p>
-      <h1>Flags quiz</h1>
-      <p className="lede">Guess the country. Ten flags, no timer.</p>
-      <ul className="bunting" aria-hidden="true">
-        {["JP", "BR", "CA"].map((code) => (
-          <li key={code}>
-            <img src={flagUrl(code)} alt="" />
-          </li>
-        ))}
-      </ul>
-      <h2>Who is playing?</h2>
-      {players.length === 0 && <p>Add a name to start.</p>}
-      <ul className="players">
-        {players.map((entry) => {
-          const animal = animalFor(entry.animalId);
-          return (
-            <li key={entry.id}>
-              <button type="button" className="player" onClick={() => onPlay(entry)}>
-                <span className="avatar" aria-hidden="true">
-                  {animal.emoji}
-                </span>
-                <span>
-                  {animal.label} {entry.name}
-                </span>
-              </button>
-              <HoldButton label={`Hold to delete ${entry.name}`} onConfirm={() => onDelete(entry.id)} />
-            </li>
-          );
-        })}
-      </ul>
-      <form onSubmit={onSubmit} className="add-player">
-        <label htmlFor="player-name">Player name</label>
-        <div className="add-row">
-          <input
-            id="player-name"
-            value={draft}
-            maxLength={MAX_NAME_LENGTH}
-            autoComplete="off"
-            onChange={(event) => onDraft(event.target.value)}
-          />
-          <button type="submit" className="primary" disabled={!draft.trim() || players.length >= MAX_PLAYERS}>
-            Add
+      <GameTabs tab={tab} onTab={onTab} />
+      <div role="tabpanel" id="game-panel" aria-labelledby={`tab-${tab}`}>
+        {tab === "flags" ? (
+          <>
+            <h1 className="visually-hidden">Flags quiz</h1>
+            <p className="lede">Guess the country. Ten flags, no timer.</p>
+            <ul className="bunting" aria-hidden="true">
+              {["JP", "BR", "CA"].map((code) => (
+                <li key={code}>
+                  <img src={flagUrl(code)} alt="" />
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <>
+            <h1 className="visually-hidden">Phonics</h1>
+            <p className="lede">Hear a word, find its sounds and build it. Ten words, no timer.</p>
+            <ul className="bunting picture-bunting" aria-hidden="true">
+              {["🐱", "🐸", "🐍"].map((picture) => (
+                <li key={picture}>{picture}</li>
+              ))}
+            </ul>
+          </>
+        )}
+        <h2>Who is playing?</h2>
+        {players.length === 0 && <p>Add a name to start.</p>}
+        <ul className="players">
+          {players.map((entry) => {
+            const animal = animalFor(entry.animalId);
+            return (
+              <li key={entry.id}>
+                <button type="button" className="player" onClick={() => onPlay(entry)}>
+                  <span className="avatar" aria-hidden="true">
+                    {animal.emoji}
+                  </span>
+                  <span>
+                    {animal.label} {entry.name}
+                  </span>
+                </button>
+                <HoldButton label={`Hold to delete ${entry.name}`} onConfirm={() => onDelete(entry.id)} />
+              </li>
+            );
+          })}
+        </ul>
+        <form onSubmit={onSubmit} className="add-player">
+          <label htmlFor="player-name">Player name</label>
+          <div className="add-row">
+            <input
+              id="player-name"
+              value={draft}
+              maxLength={MAX_NAME_LENGTH}
+              autoComplete="off"
+              onChange={(event) => onDraft(event.target.value)}
+            />
+            <button type="submit" className="primary" disabled={!draft.trim() || players.length >= MAX_PLAYERS}>
+              Add
+            </button>
+          </div>
+          {formError && (
+            <p className="form-error" role="alert">
+              {formError}
+            </p>
+          )}
+          {players.length >= MAX_PLAYERS && <p>{MAX_PLAYERS} players already. Hold to delete one.</p>}
+        </form>
+        <div className="toggles">
+          <button
+            type="button"
+            aria-pressed={settings.sound}
+            onClick={() => onSettings({ ...settings, sound: !settings.sound })}
+          >
+            Sound {settings.sound ? "on" : "off"}
+          </button>
+          <button
+            type="button"
+            aria-pressed={settings.voice}
+            onClick={() => onSettings({ ...settings, voice: !settings.voice })}
+          >
+            Voice {settings.voice ? "on" : "off"}
           </button>
         </div>
-        {formError && (
-          <p className="form-error" role="alert">
-            {formError}
-          </p>
-        )}
-        {players.length >= MAX_PLAYERS && <p>{MAX_PLAYERS} players already. Hold to delete one.</p>}
-      </form>
-      <div className="toggles">
-        <button
-          type="button"
-          aria-pressed={settings.sound}
-          onClick={() => onSettings({ ...settings, sound: !settings.sound })}
-        >
-          Sound {settings.sound ? "on" : "off"}
+        <button type="button" className="secondary" onClick={onBoard}>
+          Leaderboard
         </button>
-        <button
-          type="button"
-          aria-pressed={settings.voice}
-          onClick={() => onSettings({ ...settings, voice: !settings.voice })}
-        >
-          Voice {settings.voice ? "on" : "off"}
-        </button>
+        <HoldButton label="Hold to reset all players and scores" onConfirm={onReset} />
+        <p className="fine">Names, scores and stickers stay in this browser. No ads.</p>
       </div>
-      <button type="button" className="secondary" onClick={onBoard}>
-        Leaderboard
-      </button>
-      <HoldButton label="Hold to reset all players and scores" onConfirm={onReset} />
-      <p className="fine">Names and scores stay in this browser. No ads.</p>
     </section>
+  );
+}
+
+const TABS: { id: Tab; label: string; picture: string }[] = [
+  { id: "flags", label: "Flags", picture: "🌍" },
+  { id: "phonics", label: "Phonics", picture: "🔤" },
+];
+
+function GameTabs({ tab, onTab }: { tab: Tab; onTab: (tab: Tab) => void }) {
+  return (
+    <div className="game-tabs" role="tablist" aria-label="Game">
+      {TABS.map((entry) => (
+        <button
+          key={entry.id}
+          id={`tab-${entry.id}`}
+          type="button"
+          role="tab"
+          aria-selected={entry.id === tab}
+          aria-controls="game-panel"
+          onClick={() => onTab(entry.id)}
+        >
+          <span aria-hidden="true">{entry.picture}</span>
+          {entry.label}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -516,84 +599,3 @@ function Result({
     </section>
   );
 }
-
-function Board({
-  level,
-  rows,
-  onLevel,
-  onHome,
-  onPlay,
-}: {
-  level: Level;
-  rows: ScoreRow[];
-  onLevel: (level: Level) => void;
-  onHome: () => void;
-  onPlay: () => void;
-}) {
-  return (
-    <section className="screen">
-      <button type="button" className="back" onClick={onHome}>
-        Home
-      </button>
-      <h1>Leaderboard</h1>
-      <p className="lede">Top 10 on this browser.</p>
-      <div className="toggles" role="tablist" aria-label="Level">
-        {LEVEL_ORDER.map((entry) => (
-          <button
-            key={entry}
-            type="button"
-            role="tab"
-            aria-selected={entry === level}
-            onClick={() => onLevel(entry)}
-          >
-            {LEVELS[entry].label}
-          </button>
-        ))}
-      </div>
-      {rows.length === 0 ? (
-        <p>No scores on {LEVELS[level].label} yet.</p>
-      ) : (
-        <ol className="board">
-          {rows.map((row) => {
-            const animal = animalFor(row.animalId);
-            return (
-              <li key={row.id}>
-                <span className="avatar" aria-hidden="true">
-                  {animal.emoji}
-                </span>
-                <span className="board-name">
-                  {animal.label} {row.name}
-                </span>
-                <span className="board-score">{row.score}</span>
-                <span className="board-date">{formatScoreDate(row.at)}</span>
-              </li>
-            );
-          })}
-        </ol>
-      )}
-      <button type="button" className="primary" onClick={onPlay}>
-        Play
-      </button>
-    </section>
-  );
-}
-
-function SpeakerIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
-      <path
-        fill="currentColor"
-        d="M4 9h4l5-4v14l-5-4H4V9zm12.5 3a4.5 4.5 0 0 0-2.2-3.9v7.8a4.5 4.5 0 0 0 2.2-3.9z"
-      />
-    </svg>
-  );
-}
-
-function StarIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true">
-      <path fill="#A33B12" d="M12 2.5l2.7 6.4 6.9.6-5.2 4.5 1.6 6.7L12 17.8 6 20.7l1.6-6.7L2.4 9.5l6.9-.6L12 2.5z" />
-    </svg>
-  );
-}
-

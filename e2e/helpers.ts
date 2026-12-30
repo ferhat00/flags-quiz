@@ -33,6 +33,46 @@ export async function clickWrong(page: Page) {
   throw new Error("No wrong choice");
 }
 
+export async function startPhonics(page: Page, name: string, level: "3 letters" | "4 letters" | "5 letters") {
+  await page.getByRole("tab", { name: /Phonics/ }).click();
+  await openPlayer(page, name);
+  await page.getByRole("button", { name: new RegExp(`^${level}`) }).click();
+}
+
+export async function phonicsQuestion(page: Page) {
+  const section = page.locator("[data-kind]");
+  return {
+    kind: (await section.getAttribute("data-kind")) ?? "",
+    answer: (await section.getAttribute("data-answer")) ?? "",
+    word: (await section.getAttribute("data-word")) ?? "",
+  };
+}
+
+export async function answerPhonicsRight(page: Page) {
+  const { kind, answer } = await phonicsQuestion(page);
+  if (kind === "build") {
+    for (const part of answer.split(" ")) await page.locator(`button[data-tile="${part}"]`).first().click();
+  } else {
+    await page.locator(`button[data-choice="${answer}"]`).click();
+  }
+}
+
+export async function answerPhonicsWrong(page: Page) {
+  const { kind, answer } = await phonicsQuestion(page);
+  const selector = kind === "build" ? "button[data-tile]" : "button[data-choice]";
+  const attribute = kind === "build" ? "data-tile" : "data-choice";
+  const right = kind === "build" ? answer.split(" ")[0] : answer;
+  const buttons = page.locator(selector);
+  const count = await buttons.count();
+  for (let index = 0; index < count; index += 1) {
+    if ((await buttons.nth(index).getAttribute(attribute)) !== right) {
+      await buttons.nth(index).click();
+      return;
+    }
+  }
+  throw new Error("No wrong choice");
+}
+
 export async function expectNoSidewaysScroll(page: Page) {
   const overflows = await page.evaluate(
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
@@ -41,7 +81,7 @@ export async function expectNoSidewaysScroll(page: Page) {
 }
 
 export async function expectTargets(page: Page) {
-  const buttons = page.getByRole("button");
+  const buttons = page.getByRole("button").or(page.getByRole("tab"));
   const count = await buttons.count();
   expect(count).toBeGreaterThan(0);
   for (let index = 0; index < count; index += 1) {
