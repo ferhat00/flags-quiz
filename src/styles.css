@@ -392,6 +392,7 @@ input {
 }
 
 .picture-choices { grid-template-columns: repeat(2, 1fr); }
+.picture-choices.count-3 { grid-template-columns: repeat(3, 1fr); }
 
 .picture-choice {
   width: 100%;
@@ -495,7 +496,6 @@ input {
   .choices.count-4 { grid-template-columns: 1fr 1fr; }
   .choices li { margin: 0; }
   .choices { gap: 12px; }
-  .picture-choices.count-3 { grid-template-columns: repeat(3, 1fr); }
   .picture-choices.count-4 { grid-template-columns: repeat(4, 1fr); }
 }
 
