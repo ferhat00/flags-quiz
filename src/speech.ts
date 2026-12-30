@@ -19,3 +19,11 @@ export function questionSpeech(names: readonly string[]): string {
 export function feedbackSpeech(correct: boolean, name: string): string {
   return correct ? `Yes! ${name}.` : `Not this time. It is ${name}.`;
 }
+
+// The read step never says the word: reading it alone is the skill it checks.
+export function phonicsSpeech(kind: "first" | "gap" | "build" | "read", word: string): string {
+  if (kind === "first") return `${word}. What sound does ${word} start with?`;
+  if (kind === "gap") return `${word}. Which sound is missing?`;
+  if (kind === "build") return `${word}. Build the word.`;
+  return "Read the word. Which picture is it?";
+}

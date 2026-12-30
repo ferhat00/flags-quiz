@@ -1,5 +1,12 @@
 import { test } from "@playwright/test";
-import { addPlayer, clickCorrect, expectContrast, expectNoSidewaysScroll, expectTargets } from "./helpers";
+import {
+  addPlayer,
+  answerPhonicsRight,
+  clickCorrect,
+  expectContrast,
+  expectNoSidewaysScroll,
+  expectTargets,
+} from "./helpers";
 
 test("phone and desktop screens keep 64 px targets and AA contrast", async ({ page }) => {
   for (const width of [360, 1280]) {
@@ -38,5 +45,40 @@ test("phone and desktop screens keep 64 px targets and AA contrast", async ({ pa
     await expectNoSidewaysScroll(page);
     await expectTargets(page);
     await expectContrast(page);
+  }
+});
+
+test("phonics screens keep 64 px targets and AA contrast on phone and desktop", async ({ page }) => {
+  async function check() {
+    await expectNoSidewaysScroll(page);
+    await expectTargets(page);
+    await expectContrast(page);
+  }
+  for (const width of [360, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    await addPlayer(page, "Zoe");
+    await page.getByRole("tab", { name: /Phonics/ }).click();
+    await check();
+    await page.getByRole("button", { name: "Fox Zoe" }).click();
+    await check();
+
+    // The 5 letter level has the longest words and the most build tiles.
+    await page.getByRole("button", { name: /^5 letters/ }).click();
+    for (let index = 0; index < 10; index += 1) {
+      // Words 1, 3, 5 and 8 open the first sound, missing sound, build and read steps.
+      if (index === 0 || index === 2 || index === 4 || index === 7) await check();
+      await answerPhonicsRight(page);
+      if (index === 0 || index === 4) await check();
+      await page.getByRole("button", { name: index === 9 ? "See my score" : "Next word" }).click();
+    }
+    await check();
+    await page.getByRole("button", { name: /Sticker book/ }).click();
+    await check();
+    await page.getByRole("button", { name: "Back" }).click();
+    await page.getByRole("button", { name: "Leaderboard" }).click();
+    await check();
   }
 });

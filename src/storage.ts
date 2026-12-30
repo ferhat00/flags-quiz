@@ -1,4 +1,6 @@
 import type { ScoreRow } from "./game/leaderboard";
+import type { StickerBook } from "./phonics/stickers";
+import type { PhonicsLevel } from "./phonics/words";
 
 export type Animal = { id: string; emoji: string; label: string };
 
@@ -20,6 +22,8 @@ export type Settings = { sound: boolean; voice: boolean };
 const PLAYERS_KEY = "flags-quiz-players";
 const SCORES_KEY = "flags-quiz-scores";
 const SETTINGS_KEY = "flags-quiz-settings";
+const PHONICS_SCORES_KEY = "flags-quiz-phonics-scores";
+const STICKERS_KEY = "flags-quiz-phonics-stickers";
 
 export const MAX_PLAYERS = 8;
 export const MAX_NAME_LENGTH = 12;
@@ -58,6 +62,22 @@ export function saveScores(scores: readonly ScoreRow[]): void {
   writeJson(SCORES_KEY, scores);
 }
 
+export function loadPhonicsScores(): ScoreRow<PhonicsLevel>[] {
+  return readJson(PHONICS_SCORES_KEY, []);
+}
+
+export function savePhonicsScores(scores: readonly ScoreRow<PhonicsLevel>[]): void {
+  writeJson(PHONICS_SCORES_KEY, scores);
+}
+
+export function loadStickers(): StickerBook {
+  return readJson(STICKERS_KEY, {});
+}
+
+export function saveStickers(book: StickerBook): void {
+  writeJson(STICKERS_KEY, book);
+}
+
 export function loadSettings(): Settings {
   return { sound: true, voice: true, ...readJson(SETTINGS_KEY, {}) };
 }
@@ -69,6 +89,8 @@ export function saveSettings(settings: Settings): void {
 export function clearSavedGame(): void {
   writeJson(PLAYERS_KEY, []);
   writeJson(SCORES_KEY, []);
+  writeJson(PHONICS_SCORES_KEY, []);
+  writeJson(STICKERS_KEY, {});
 }
 
 function readJson<T>(key: string, fallback: T): T {
