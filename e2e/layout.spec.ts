@@ -49,6 +49,47 @@ test("phone and desktop screens keep 64 px targets and AA contrast", async ({ pa
   }
 });
 
+test("home screen keeps Sound, Voice and Music on one row", async ({ page }) => {
+  // The ask: at 360 px, Music sat alone under Sound and Voice.
+  for (const width of [360, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    for (const state of ["on", "off"]) {
+      if (state === "off") {
+        await page.getByRole("button", { name: "Sound on" }).click();
+        await page.getByRole("button", { name: "Voice on" }).click();
+        await page.getByRole("button", { name: "Music on" }).click();
+      }
+      const sound = await page.getByRole("button", { name: /^Sound/ }).boundingBox();
+      const voice = await page.getByRole("button", { name: /^Voice/ }).boundingBox();
+      const music = await page.getByRole("button", { name: /^Music/ }).boundingBox();
+      if (!sound || !voice || !music) throw new Error("A sound toggle is missing");
+      expect(voice.y, `${state} at ${width}`).toBeCloseTo(sound.y, 0);
+      expect(music.y, `${state} at ${width}`).toBeCloseTo(sound.y, 0);
+      expect(voice.x, `${state} at ${width}`).toBeGreaterThan(sound.x);
+      expect(music.x, `${state} at ${width}`).toBeGreaterThan(voice.x);
+      for (const name of [/^Sound/, /^Voice/, /^Music/]) {
+        const fit = await page.getByRole("button", { name }).evaluate((el) => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          const rects = [...range.getClientRects()];
+          const box = el.getBoundingClientRect();
+          const top = rects[0]?.top ?? 0;
+          return (
+            rects.length > 0 &&
+            rects.every(
+              (rect) => Math.abs(rect.top - top) < 1 && rect.left >= box.left - 1 && rect.right <= box.right + 1,
+            )
+          );
+        });
+        expect(fit, `${state} at ${width}`).toBe(true);
+      }
+    }
+  }
+});
+
 test("home screen spaces Leaderboard and Hold to reset as far apart as the other buttons", async ({ page }) => {
   for (const width of [360, 1280]) {
     await page.setViewportSize({ width, height: 800 });
