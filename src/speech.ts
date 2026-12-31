@@ -27,3 +27,9 @@ export function phonicsSpeech(kind: "first" | "gap" | "build" | "read", word: st
   if (kind === "build") return `${word}. Build the word.`;
   return "Read the word. Which picture is it?";
 }
+
+export function footballSpeech(kind: "badge" | "shirt" | "find", club: string, names: readonly string[]): string {
+  if (kind === "find") return `Which shirt does ${club} wear?`;
+  const question = kind === "badge" ? "Which club has this badge?" : "Which club wears this shirt?";
+  return `${question} ${names.join(". ")}.`;
+}

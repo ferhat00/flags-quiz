@@ -1,3 +1,4 @@
+import type { FootballLevel } from "./football/levels";
 import type { ScoreRow } from "./game/leaderboard";
 import type { StickerBook } from "./phonics/stickers";
 import type { PhonicsLevel } from "./phonics/words";
@@ -24,6 +25,7 @@ const SCORES_KEY = "flags-quiz-scores";
 const SETTINGS_KEY = "flags-quiz-settings";
 const PHONICS_SCORES_KEY = "flags-quiz-phonics-scores";
 const STICKERS_KEY = "flags-quiz-phonics-stickers";
+const FOOTBALL_SCORES_KEY = "flags-quiz-football-scores";
 
 export const MAX_PLAYERS = 8;
 export const MAX_NAME_LENGTH = 12;
@@ -70,6 +72,14 @@ export function savePhonicsScores(scores: readonly ScoreRow<PhonicsLevel>[]): vo
   writeJson(PHONICS_SCORES_KEY, scores);
 }
 
+export function loadFootballScores(): ScoreRow<FootballLevel>[] {
+  return readJson(FOOTBALL_SCORES_KEY, []);
+}
+
+export function saveFootballScores(scores: readonly ScoreRow<FootballLevel>[]): void {
+  writeJson(FOOTBALL_SCORES_KEY, scores);
+}
+
 export function loadStickers(): StickerBook {
   return readJson(STICKERS_KEY, {});
 }
@@ -91,6 +101,7 @@ export function clearSavedGame(): void {
   writeJson(SCORES_KEY, []);
   writeJson(PHONICS_SCORES_KEY, []);
   writeJson(STICKERS_KEY, {});
+  writeJson(FOOTBALL_SCORES_KEY, []);
 }
 
 function readJson<T>(key: string, fallback: T): T {

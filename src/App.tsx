@@ -1,6 +1,9 @@
 import { useMemo, useState, type FormEvent } from "react";
 import type { Country } from "./data/countries";
 import { flagUrl } from "./data/flags";
+import { FootballGame } from "./football/FootballGame";
+import { CLUBS } from "./football/clubs";
+import { KitPicture } from "./football/Pictures";
 import { LEVELS, LEVEL_ORDER, nextLevel, poolFor, type Level } from "./data/pools";
 import { buildChoices } from "./game/choices";
 import { Board } from "./Board";
@@ -9,7 +12,7 @@ import { scoreAnswer } from "./game/points";
 import { bandOf, nextBand, pickFlag } from "./game/round";
 import { HoldButton } from "./HoldButton";
 import { SpeakerIcon, StarIcon } from "./icons";
-import { PhonicsGame, type PhonicsStart } from "./phonics/PhonicsGame";
+import { PhonicsGame } from "./phonics/PhonicsGame";
 import { dropStickers } from "./phonics/stickers";
 import { playCheer, playRetry } from "./sound";
 import { feedbackSpeech, questionSpeech, speak } from "./speech";
@@ -31,9 +34,9 @@ import {
   type Settings,
 } from "./storage";
 
-type Screen = "home" | "levels" | "play" | "result" | "board" | "phonics";
+type Screen = "home" | "levels" | "play" | "result" | "board" | "phonics" | "football";
 
-type Tab = "flags" | "phonics";
+type Tab = "flags" | "phonics" | "football";
 
 type Round = {
   level: Level;
@@ -83,7 +86,7 @@ function startRound(level: Level): Round {
 export function App() {
   const [screen, setScreen] = useState<Screen>("home");
   const [tab, setTab] = useState<Tab>("flags");
-  const [phonicsStart, setPhonicsStart] = useState<PhonicsStart>("levels");
+  const [gameStart, setGameStart] = useState<"levels" | "board">("levels");
   const [players, setPlayers] = useState<Player[]>(() => loadPlayers());
   const [scores, setScores] = useState<ScoreRow[]>(() => loadScores());
   const [settings, setSettings] = useState<Settings>(() => loadSettings());
@@ -136,17 +139,19 @@ export function App() {
 
   function openLevels(nextPlayer: Player) {
     setPlayer(nextPlayer);
-    if (tab === "phonics") {
-      setPhonicsStart("levels");
-      setScreen("phonics");
-    } else setScreen("levels");
+    if (tab === "flags") setScreen("levels");
+    else {
+      setGameStart("levels");
+      setScreen(tab);
+    }
   }
 
   function openBoard() {
-    if (tab === "phonics") {
-      setPhonicsStart("board");
-      setScreen("phonics");
-    } else setScreen("board");
+    if (tab === "flags") setScreen("board");
+    else {
+      setGameStart("board");
+      setScreen(tab);
+    }
   }
 
   function switchTab(next: Tab) {
@@ -241,7 +246,15 @@ export function App() {
       {screen === "phonics" && (
         <PhonicsGame
           player={player}
-          start={phonicsStart}
+          start={gameStart}
+          settings={settings}
+          onHome={() => setScreen("home")}
+        />
+      )}
+      {screen === "football" && (
+        <FootballGame
+          player={player}
+          start={gameStart}
           settings={settings}
           onHome={() => setScreen("home")}
         />
@@ -320,7 +333,7 @@ function Home({
     <section className="screen">
       <GameTabs tab={tab} onTab={onTab} />
       <div role="tabpanel" id="game-panel" aria-labelledby={`tab-${tab}`}>
-        {tab === "flags" ? (
+        {tab === "flags" && (
           <>
             <h1 className="visually-hidden">Flags quiz</h1>
             <p className="lede">Guess the country. Ten flags, no timer.</p>
@@ -332,7 +345,21 @@ function Home({
               ))}
             </ul>
           </>
-        ) : (
+        )}
+        {tab === "football" && (
+          <>
+            <h1 className="visually-hidden">Football quiz</h1>
+            <p className="lede">Name the club from its badge or shirt. Ten questions, no timer.</p>
+            <ul className="bunting picture-bunting" aria-hidden="true">
+              {BUNTING_KITS.map((club) => (
+                <li key={club.id}>
+                  <KitPicture kit={club.kit} />
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        {tab === "phonics" && (
           <>
             <h1 className="visually-hidden">Phonics</h1>
             <p className="lede">Hear a word, find its sounds and build it. Ten words, no timer.</p>
@@ -413,7 +440,14 @@ function Home({
 const TABS: { id: Tab; label: string; picture: string }[] = [
   { id: "flags", label: "Flags", picture: "🌍" },
   { id: "phonics", label: "Phonics", picture: "🔤" },
+  { id: "football", label: "Football", picture: "⚽" },
 ];
+
+const BUNTING_KITS = ["arsenal", "celtic", "barcelona"].map((id) => {
+  const club = CLUBS.find((entry) => entry.id === id);
+  if (!club) throw new Error(`Missing club ${id}`);
+  return club;
+});
 
 function GameTabs({ tab, onTab }: { tab: Tab; onTab: (tab: Tab) => void }) {
   return (

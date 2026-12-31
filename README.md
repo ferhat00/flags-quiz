@@ -1,11 +1,12 @@
 # Flags quiz
 
-Two games for children, each on its own tab:
+Three games for children, each on its own tab:
 
 - **Flags**: guess the country from its flag, with Easy, Medium and Hard levels.
 - **Phonics**: hear, find and build words of 3, 4 and then 5 letters, for ages 5 to 8.
+- **Football**: name European football clubs from their badges and shirts, with each question harder than the last.
 
-Both have points, stars and a top 10 leaderboard stored in the browser, and share the same players.
+All three have points, stars and a top 10 leaderboard stored in the browser, and share the same players.
 
 It runs only on the computer where you install it. It does not offer a public link, accounts, ads or payments. Names, scores and stickers never leave that browser. Clearing the browser store, or holding the reset control, removes them.
 
@@ -43,6 +44,28 @@ Each round is ten words, and each word has a picture. The round climbs through f
 Longer words also bring four choices instead of three. Three right answers in a row add 5 points. A miss takes no points and shows the word. A wrong tile stays in the tray, and the word still gets built, for no points.
 
 Every word a child gets right becomes a sticker in their sticker book, with one sticker for each word in the game. Eight of ten right earns a star and suggests the next level. Holding the reset control also clears stickers.
+
+## Football
+
+Press the Football tab, pick a name, and pick a level. Every level is open.
+
+| Level | Ages | Clubs | Choices | Points |
+| --- | --- | --- | --- | --- |
+| Easy | 5 to 6 | The 20 best-known clubs | 3, in shirt colours unlike the answer | 10 a question |
+| Medium | 7 to 8 | 34 clubs | 4 | 20 a question |
+| Hard | 9 to 10 | All 48 clubs | 4, in the answer's own shirt colours where it can | 30 a question |
+
+The clubs come from England, Scotland, Spain, Italy, Germany, France, Portugal, the Netherlands, Belgium, Turkey and Greece, ranked from best known to least known. Each round is ten questions and gets harder as it goes:
+
+1. Questions 1 to 4: a badge. Press the club it belongs to.
+2. Questions 5 to 7: a home shirt and shorts. Press the club that wears it.
+3. Questions 8 to 10: a club's name. Press its shirt among others.
+
+Every question asks about a less well-known club than the one before, so a round starts with clubs like Manchester United and Liverpool and ends with the least known in its level. Two shirts drawn the same, such as Manchester United's and Benfica's, are never offered side by side.
+
+After each answer the club's badge and shirt show together, with its country's flag. Three right answers in a row add 5 points. A miss takes no points. Eight of ten right earns a star and suggests the next level.
+
+The badges and shirts are drawn by the game from each club's colours, letters and best-known emblem, such as Arsenal's cannon or Celtic's clover. They are not the clubs' own crests, so nothing is downloaded and no club artwork is copied.
 
 ## Flag artwork
 
