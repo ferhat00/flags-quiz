@@ -147,7 +147,16 @@ p { margin: 8px 0; }
   gap: 12px;
 }
 
-.toggles { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+/* Three choices share one row. A 140 px column minimum left the third choice alone at a phone width. */
+.toggles {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.toggles button {
+  min-width: 64px;
+  /* 16 px of inline padding pushed "Sound off" outside a phone column. */
+  padding-inline: 4px;
+}
 
 input {
   min-height: 64px;
