@@ -1,7 +1,8 @@
 // Short tones from the browser, so cheer and retry need no downloaded sound files.
 let audio: AudioContext | null = null;
 
-function context(): AudioContext | null {
+// Shared with the music, so the press that lets the browser play sound unlocks both.
+export function context(): AudioContext | null {
   if (!window.AudioContext) return null;
   const Ctx = window.AudioContext;
   if (!audio) audio = new Ctx();

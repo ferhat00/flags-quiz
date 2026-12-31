@@ -70,6 +70,12 @@ The badges are the clubs' official crests, taken from each club's English Wikipe
 
 The shirts are drawn by the game from each club's home colours.
 
+## Music
+
+An original funky 80s arcade tune plays through every game. It starts after the first press, because browsers start sound only after one. The browser makes the tune itself, so nothing is downloaded.
+
+Press Music on the home screen to turn it off or back on. The choice is saved in the browser beside Sound and Voice. A browser that had Sound off before the music came starts with Music off. The music turns down while the voice reads, and pauses while the game's browser tab is hidden.
+
 ## Flag artwork
 
 Flag images are the 4x3 set from flag-icons, bundled into the app so a round loads nothing from another site. flag-icons is MIT licensed.
