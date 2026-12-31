@@ -13,6 +13,15 @@ if [[ ! -d node_modules ]]; then
 fi
 
 need_build=0
+# The official club badges are not kept in the project, so the first start
+# downloads them from Wikipedia. Without them the game draws its own.
+if [[ ! -d club-badges ]]; then
+  if npm run badges; then
+    need_build=1
+  else
+    echo "The club badges could not be downloaded. The game draws its own badges until the next start."
+  fi
+fi
 if [[ ! -f dist/index.html ]]; then
   need_build=1
 elif find src index.html package.json vite.config.ts tsconfig.json -newer dist/index.html -print -quit | grep -q .; then

@@ -211,6 +211,8 @@ input {
 
 .play-bar p { margin: 0; }
 
+.play-bar + h1 { margin-top: 24px; }
+
 .points { font-weight: 700; }
 
 .flag {
@@ -284,19 +286,22 @@ input {
 
 .game-tabs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
   margin-bottom: 12px;
 }
 
+/* Three tabs share a phone's width, so the picture sits above the name there. */
 .game-tabs button {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 2px;
   min-height: 72px;
+  padding: 8px 4px;
   border-color: var(--line);
-  font-size: 24px;
+  font-size: 18px;
   font-weight: 700;
 }
 
@@ -316,6 +321,8 @@ input {
   background: white;
   font-size: 34px;
 }
+
+.picture-bunting svg { width: 46px; height: 46px; }
 
 .sticker-button { margin: 16px 0 4px; }
 .count { color: var(--muted); font-weight: 400; }
@@ -488,8 +495,93 @@ input {
 .sticker-level h2 { display: flex; align-items: baseline; gap: 12px; }
 .sticker-level h2 .count { font-size: 18px; }
 
+.club-picture {
+  display: block;
+  width: min(100%, 220px);
+  height: auto;
+  margin: 16px auto 12px;
+  padding: 12px;
+  background: white;
+  border: 3px solid var(--line);
+  border-radius: 16px;
+}
+
+/* Official badges come in many shapes, so each sits whole inside a square. */
+.official-badge { aspect-ratio: 1 / 1; object-fit: contain; }
+
+.kit-choices {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.kit-choices.count-3 { grid-template-columns: repeat(3, 1fr); }
+
+.kit-choice {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 112px;
+  padding: 10px;
+  background: white;
+  border-color: var(--line);
+}
+
+.kit-choice svg { width: 100%; max-width: 130px; height: auto; }
+
+.club-reveal { margin: 16px 0 12px; }
+
+.club-pair {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.club-pair > * {
+  width: min(44%, 170px);
+  height: auto;
+  padding: 10px;
+  background: white;
+  border: 3px solid var(--line);
+  border-radius: 16px;
+}
+
+.club-reveal figcaption {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  margin-top: 10px;
+  text-align: center;
+}
+
+.club-reveal figcaption p { margin: 0; }
+
+.club-name { font-size: 28px; font-weight: 700; }
+
+.club-country {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+
+.club-country img {
+  width: 36px;
+  height: 27px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.club-reveal.cheer .club-pair { animation: cheer 0.5s ease-out; }
+
 @media (min-width: 720px) {
   main { padding-top: 36px; }
+  .game-tabs { gap: 12px; }
+  .game-tabs button { flex-direction: row; gap: 10px; padding: 12px 16px; font-size: 24px; }
+  .kit-choices.count-4 { grid-template-columns: repeat(4, 1fr); }
   .add-row { grid-template-columns: 1fr 140px; }
   .levels { grid-template-columns: repeat(3, 1fr); }
   .choices.count-3 { grid-template-columns: repeat(3, 1fr); }
@@ -501,5 +593,5 @@ input {
 
 @media (prefers-reduced-motion: reduce) {
   .hold-fill { transition: none; }
-  .tile.wrong, .picture.cheer { animation: none; }
+  .tile.wrong, .picture.cheer, .club-reveal.cheer .club-pair { animation: none; }
 }

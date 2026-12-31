@@ -73,6 +73,31 @@ export async function answerPhonicsWrong(page: Page) {
   throw new Error("No wrong choice");
 }
 
+export async function startFootball(page: Page, name: string, level: "Easy" | "Medium" | "Hard") {
+  await page.getByRole("tab", { name: /Football/ }).click();
+  await openPlayer(page, name);
+  await page.getByRole("button", { name: new RegExp(`^${level}`) }).click();
+}
+
+export async function footballQuestion(page: Page) {
+  const section = page.locator("[data-kind]");
+  return {
+    kind: (await section.getAttribute("data-kind")) ?? "",
+    club: (await section.getAttribute("data-club")) ?? "",
+    rank: Number(await section.getAttribute("data-rank")),
+  };
+}
+
+export async function answerFootballRight(page: Page) {
+  const { club } = await footballQuestion(page);
+  await page.locator(`button[data-club="${club}"]`).click();
+}
+
+export async function answerFootballWrong(page: Page) {
+  const { club } = await footballQuestion(page);
+  await page.locator(`button[data-club]:not([data-club="${club}"])`).first().click();
+}
+
 export async function expectNoSidewaysScroll(page: Page) {
   const overflows = await page.evaluate(
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,

@@ -1,6 +1,7 @@
 import { test } from "@playwright/test";
 import {
   addPlayer,
+  answerFootballRight,
   answerPhonicsRight,
   clickCorrect,
   expectContrast,
@@ -78,6 +79,38 @@ test("phonics screens keep 64 px targets and AA contrast on phone and desktop", 
     await page.getByRole("button", { name: /Sticker book/ }).click();
     await check();
     await page.getByRole("button", { name: "Back" }).click();
+    await page.getByRole("button", { name: "Leaderboard" }).click();
+    await check();
+  }
+});
+
+test("football screens keep 64 px targets and AA contrast on phone and desktop", async ({ page }) => {
+  async function check() {
+    await expectNoSidewaysScroll(page);
+    await expectTargets(page);
+    await expectContrast(page);
+  }
+  for (const width of [360, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    await addPlayer(page, "Zoe");
+    await page.getByRole("tab", { name: /Football/ }).click();
+    await check();
+    await page.getByRole("button", { name: "Fox Zoe" }).click();
+    await check();
+
+    // Hard has four choices and the longest club names.
+    await page.getByRole("button", { name: /^Hard/ }).click();
+    for (let index = 0; index < 10; index += 1) {
+      // Questions 1, 5 and 8 open the badge, shirt and find the shirt steps.
+      if (index === 0 || index === 4 || index === 7) await check();
+      await answerFootballRight(page);
+      if (index === 0 || index === 7) await check();
+      await page.getByRole("button", { name: index === 9 ? "See my score" : "Next question" }).click();
+    }
+    await check();
     await page.getByRole("button", { name: "Leaderboard" }).click();
     await check();
   }
