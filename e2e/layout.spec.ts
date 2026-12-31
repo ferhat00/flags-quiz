@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test as base, type Page } from "@playwright/test";
 import {
   addPlayer,
   answerFootballRight,
@@ -9,12 +9,30 @@ import {
   expectTargets,
 } from "./helpers";
 
-test("phone and desktop screens keep 64 px targets and AA contrast", async ({ page }) => {
-  for (const width of [360, 1280]) {
-    await page.setViewportSize({ width, height: 800 });
-    await page.goto("/");
-    await page.evaluate(() => localStorage.clear());
-    await page.reload();
+type CheckWidths = (check: (page: Page, width: number) => Promise<void>) => Promise<void>;
+
+const test = base.extend<{ checkWidths: CheckWidths }>({
+  checkWidths: async ({ browser, baseURL }, use) => {
+    await use(async (check) => {
+      for (const width of [360, 1280]) {
+        await test.step(`At ${width} px`, async () => {
+          // Both widths need clean settings and scores. Re-navigating a used page can stall on Windows.
+          const context = await browser.newContext({ baseURL, viewport: { width, height: 800 } });
+          try {
+            const page = await context.newPage();
+            await page.goto("/");
+            await check(page, width);
+          } finally {
+            await context.close();
+          }
+        });
+      }
+    });
+  },
+});
+
+test("phone and desktop screens keep 64 px targets and AA contrast", async ({ checkWidths }) => {
+  await checkWidths(async (page) => {
     await addPlayer(page, "Zoe");
     await expectNoSidewaysScroll(page);
     await expectTargets(page);
@@ -46,16 +64,12 @@ test("phone and desktop screens keep 64 px targets and AA contrast", async ({ pa
     await expectNoSidewaysScroll(page);
     await expectTargets(page);
     await expectContrast(page);
-  }
+  });
 });
 
-test("home screen keeps Sound, Voice and Music on one row", async ({ page }) => {
-  // The ask: at 360 px, Music sat alone under Sound and Voice.
-  for (const width of [360, 1280]) {
-    await page.setViewportSize({ width, height: 800 });
-    await page.goto("/");
-    await page.evaluate(() => localStorage.clear());
-    await page.reload();
+test("home screen keeps Sound, Voice and Music on one row", async ({ checkWidths }) => {
+  await checkWidths(async (page, width) => {
+    // The ask: at 360 px, Music sat alone under Sound and Voice.
     for (const state of ["on", "off"]) {
       if (state === "off") {
         await page.getByRole("button", { name: "Sound on" }).click();
@@ -87,15 +101,11 @@ test("home screen keeps Sound, Voice and Music on one row", async ({ page }) => 
         expect(fit, `${state} at ${width}`).toBe(true);
       }
     }
-  }
+  });
 });
 
-test("home screen spaces Leaderboard and Hold to reset as far apart as the other buttons", async ({ page }) => {
-  for (const width of [360, 1280]) {
-    await page.setViewportSize({ width, height: 800 });
-    await page.goto("/");
-    await page.evaluate(() => localStorage.clear());
-    await page.reload();
+test("home screen spaces Leaderboard and Hold to reset as far apart as the other buttons", async ({ checkWidths }) => {
+  await checkWidths(async (page, width) => {
     const sound = await page.getByRole("button", { name: /^Sound/ }).boundingBox();
     const voice = await page.getByRole("button", { name: /^Voice/ }).boundingBox();
     const board = await page.getByRole("button", { name: "Leaderboard" }).boundingBox();
@@ -103,20 +113,16 @@ test("home screen spaces Leaderboard and Hold to reset as far apart as the other
     if (!sound || !voice || !board || !reset) throw new Error("A home screen button is missing");
     const otherGap = voice.x - (sound.x + sound.width);
     expect(reset.y - (board.y + board.height), `width ${width}`).toBeCloseTo(otherGap, 0);
-  }
+  });
 });
 
-test("phonics screens keep 64 px targets and AA contrast on phone and desktop", async ({ page }) => {
-  async function check() {
-    await expectNoSidewaysScroll(page);
-    await expectTargets(page);
-    await expectContrast(page);
-  }
-  for (const width of [360, 1280]) {
-    await page.setViewportSize({ width, height: 800 });
-    await page.goto("/");
-    await page.evaluate(() => localStorage.clear());
-    await page.reload();
+test("phonics screens keep 64 px targets and AA contrast on phone and desktop", async ({ checkWidths }) => {
+  await checkWidths(async (page) => {
+    async function check() {
+      await expectNoSidewaysScroll(page);
+      await expectTargets(page);
+      await expectContrast(page);
+    }
     await addPlayer(page, "Zoe");
     await page.getByRole("tab", { name: /Phonics/ }).click();
     await check();
@@ -138,20 +144,16 @@ test("phonics screens keep 64 px targets and AA contrast on phone and desktop", 
     await page.getByRole("button", { name: "Back" }).click();
     await page.getByRole("button", { name: "Leaderboard" }).click();
     await check();
-  }
+  });
 });
 
-test("football screens keep 64 px targets and AA contrast on phone and desktop", async ({ page }) => {
-  async function check() {
-    await expectNoSidewaysScroll(page);
-    await expectTargets(page);
-    await expectContrast(page);
-  }
-  for (const width of [360, 1280]) {
-    await page.setViewportSize({ width, height: 800 });
-    await page.goto("/");
-    await page.evaluate(() => localStorage.clear());
-    await page.reload();
+test("football screens keep 64 px targets and AA contrast on phone and desktop", async ({ checkWidths }) => {
+  await checkWidths(async (page) => {
+    async function check() {
+      await expectNoSidewaysScroll(page);
+      await expectTargets(page);
+      await expectContrast(page);
+    }
     await addPlayer(page, "Zoe");
     await page.getByRole("tab", { name: /Football/ }).click();
     await check();
@@ -170,5 +172,5 @@ test("football screens keep 64 px targets and AA contrast on phone and desktop",
     await check();
     await page.getByRole("button", { name: "Leaderboard" }).click();
     await check();
-  }
+  });
 });
