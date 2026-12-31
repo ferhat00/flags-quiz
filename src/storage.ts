@@ -18,7 +18,7 @@ export const ANIMALS: Animal[] = [
 
 export type Player = { id: string; name: string; animalId: string };
 
-export type Settings = { sound: boolean; voice: boolean };
+export type Settings = { sound: boolean; voice: boolean; music: boolean };
 
 const PLAYERS_KEY = "flags-quiz-players";
 const SCORES_KEY = "flags-quiz-scores";
@@ -89,7 +89,10 @@ export function saveStickers(book: StickerBook): void {
 }
 
 export function loadSettings(): Settings {
-  return { sound: true, voice: true, ...readJson(SETTINGS_KEY, {}) };
+  const saved = readJson<Partial<Settings>>(SETTINGS_KEY, {});
+  const sound = saved.sound ?? true;
+  // Music came after Sound, so a browser that turned Sound off before then keeps the music off too.
+  return { sound, voice: saved.voice ?? true, music: saved.music ?? sound };
 }
 
 export function saveSettings(settings: Settings): void {

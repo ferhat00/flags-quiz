@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import type { Country } from "./data/countries";
 import { flagUrl } from "./data/flags";
 import { FootballGame } from "./football/FootballGame";
@@ -12,6 +12,7 @@ import { scoreAnswer } from "./game/points";
 import { bandOf, nextBand, pickFlag } from "./game/round";
 import { HoldButton } from "./HoldButton";
 import { SpeakerIcon, StarIcon } from "./icons";
+import { setMusicOn } from "./music/player";
 import { PhonicsGame } from "./phonics/PhonicsGame";
 import { dropStickers } from "./phonics/stickers";
 import { playCheer, playRetry } from "./sound";
@@ -95,6 +96,8 @@ export function App() {
   const [player, setPlayer] = useState<Player | null>(null);
   const [round, setRound] = useState<Round | null>(null);
   const [boardLevel, setBoardLevel] = useState<Level>("easy");
+
+  useEffect(() => setMusicOn(settings.music), [settings.music]);
 
   const boardRows = useMemo(
     () => scores.filter((row) => row.level === boardLevel).slice(0, 10),
@@ -425,6 +428,13 @@ function Home({
             onClick={() => onSettings({ ...settings, voice: !settings.voice })}
           >
             Voice {settings.voice ? "on" : "off"}
+          </button>
+          <button
+            type="button"
+            aria-pressed={settings.music}
+            onClick={() => onSettings({ ...settings, music: !settings.music })}
+          >
+            Music {settings.music ? "on" : "off"}
           </button>
         </div>
         <button type="button" className="secondary" onClick={onBoard}>
