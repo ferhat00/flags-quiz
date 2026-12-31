@@ -1,4 +1,4 @@
-import { test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import {
   addPlayer,
   answerFootballRight,
@@ -46,6 +46,22 @@ test("phone and desktop screens keep 64 px targets and AA contrast", async ({ pa
     await expectNoSidewaysScroll(page);
     await expectTargets(page);
     await expectContrast(page);
+  }
+});
+
+test("home screen spaces Leaderboard and Hold to reset as far apart as the other buttons", async ({ page }) => {
+  for (const width of [360, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    const sound = await page.getByRole("button", { name: /^Sound/ }).boundingBox();
+    const voice = await page.getByRole("button", { name: /^Voice/ }).boundingBox();
+    const board = await page.getByRole("button", { name: "Leaderboard" }).boundingBox();
+    const reset = await page.getByRole("button", { name: "Hold to reset all players and scores" }).boundingBox();
+    if (!sound || !voice || !board || !reset) throw new Error("A home screen button is missing");
+    const otherGap = voice.x - (sound.x + sound.width);
+    expect(reset.y - (board.y + board.height), `width ${width}`).toBeCloseTo(otherGap, 0);
   }
 });
 
