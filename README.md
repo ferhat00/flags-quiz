@@ -12,15 +12,16 @@ It runs only on the computer where you install it. It does not offer a public li
 
 ## Play
 
-Double-click `Play Flags Quiz.command`. A terminal window opens, the game starts on this computer, and the browser opens. Leave that window open while playing. Close it to stop the game.
+Double-click `Play Flags Quiz.command`. A terminal window opens, the game starts on this computer, and the browser opens. Leave that window open while playing. Close it to stop the game. The first start also downloads the club badges for the Football tab.
 
 Node.js 22 is needed once. If it is missing, the window says so.
 
 The same start from a terminal:
 
 1. Run `npm install` the first time.
-2. Run `npm run dev`.
-3. Open the local address the command prints.
+2. Run `npm run badges` the first time, to download the club badges.
+3. Run `npm run dev`.
+4. Open the local address the command prints.
 
 Add a name, pick a level, and press a country name. There is no timer and no typing. A right answer makes the next flag harder. A miss makes it easier and takes no points. Eight of ten right earns a star.
 
@@ -65,7 +66,9 @@ Every question asks about a less well-known club than the one before, so a round
 
 After each answer the club's badge and shirt show together, with its country's flag. Three right answers in a row add 5 points. A miss takes no points. Eight of ten right earns a star and suggests the next level.
 
-The badges and shirts are drawn by the game from each club's colours, letters and best-known emblem, such as Arsenal's cannon or Celtic's clover. They are not the clubs' own crests, so nothing is downloaded and no club artwork is copied.
+The badges are the clubs' official crests, taken from each club's English Wikipedia article. They belong to the clubs, so this project does not store them. The first start of `Play Flags Quiz.command` downloads them once into a `club-badges` folder on the computer where you play, and `npm run badges` downloads them again. A round still loads nothing from another site: the badges are built into the game like the flags. Until they are downloaded, for example with no internet, the game draws a stand-in badge from each club's colours, letters and best-known emblem.
+
+The shirts are drawn by the game from each club's home colours.
 
 ## Flag artwork
 

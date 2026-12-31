@@ -7,9 +7,10 @@ import { SpeakerIcon, StarIcon } from "../icons";
 import { playCheer, playRetry } from "../sound";
 import { feedbackSpeech, footballSpeech, speak } from "../speech";
 import { animalFor, loadFootballScores, saveFootballScores, type Player, type Settings } from "../storage";
+import { officialBadgeUrl } from "./badges";
 import { COUNTRIES, type Club } from "./clubs";
 import { FOOTBALL_LEVELS, FOOTBALL_ORDER, nextFootballLevel, type FootballLevel } from "./levels";
-import { BadgePicture, describeKit, KitPicture } from "./Pictures";
+import { ClubBadge, describeKit, KitPicture } from "./Pictures";
 import { buildRound, ROUND_KINDS, type Question } from "./round";
 
 export type FootballStart = "levels" | "board";
@@ -56,9 +57,15 @@ export function FootballGame({
   );
 
   function begin(level: FootballLevel) {
+    const questions = buildRound(level, pickIndex);
+    // Load the round's badges up front, so a question or answer never opens on an empty frame.
+    for (const question of questions) {
+      const url = officialBadgeUrl(question.club.id);
+      if (url) new Image().src = url;
+    }
     setRound({
       level,
-      questions: buildRound(level, pickIndex),
+      questions,
       index: 0,
       score: 0,
       right: 0,
@@ -251,7 +258,7 @@ function Play({
       </header>
       {round.phase === "ask" ? (
         <>
-          {kind === "badge" && <BadgePicture className="club-picture" badge={club.badge} label="Club badge" />}
+          {kind === "badge" && <ClubBadge className="club-picture" club={club} label="Club badge" />}
           {kind === "shirt" && <KitPicture className="club-picture" kit={club.kit} label="Club shirt" />}
           <h1>{PROMPTS[kind](club)}</h1>
           <button type="button" className="speaker" onClick={onHear} disabled={!voiceOn}>
@@ -295,7 +302,7 @@ function Play({
         <>
           <figure className={round.lastCorrect ? "club-reveal cheer" : "club-reveal"}>
             <div className="club-pair">
-              <BadgePicture badge={club.badge} label={`${club.name} badge`} />
+              <ClubBadge club={club} label={`${club.name} badge`} />
               <KitPicture kit={club.kit} label={`${club.name} shirt: ${describeKit(club.kit)}`} />
             </div>
             <figcaption>

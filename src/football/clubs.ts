@@ -29,8 +29,8 @@ export type Kit = {
   edge?: Colour;
 };
 
-// These are drawn in the game from the club's colours, letters and best-known
-// emblem. They are not the clubs' own crest artwork.
+// The stand-in the game draws when the official badge has not been downloaded,
+// from the club's colours, letters and best-known emblem.
 // With an emblem or mark, the letters sit on a band in the ring colour.
 // Without one, they sit large on a plate in the middle.
 export type Badge = {

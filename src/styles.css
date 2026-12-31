@@ -506,6 +506,9 @@ input {
   border-radius: 16px;
 }
 
+/* Official badges come in many shapes, so each sits whole inside a square. */
+.official-badge { aspect-ratio: 1 / 1; object-fit: contain; }
+
 .kit-choices {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -537,7 +540,7 @@ input {
   gap: 12px;
 }
 
-.club-pair svg {
+.club-pair > * {
   width: min(44%, 170px);
   height: auto;
   padding: 10px;

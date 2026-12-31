@@ -1,5 +1,6 @@
 import { useId } from "react";
-import { COLOURS, type Badge, type Colour, type Kit } from "./clubs";
+import { officialBadgeUrl } from "./badges";
+import { COLOURS, type Badge, type Club, type Colour, type Kit } from "./clubs";
 
 const hex = (colour: Colour) => COLOURS[colour].hex;
 const OUTLINE = "#2a2118";
@@ -58,6 +59,12 @@ export function KitPicture({ kit, label, className }: { kit: Kit; label?: string
       <path d={SHORTS} fill={hex(kit.shorts)} stroke={OUTLINE} strokeWidth="2" strokeLinejoin="round" />
     </svg>
   );
+}
+
+export function ClubBadge({ club, label, className }: { club: Club; label: string; className?: string }) {
+  const url = officialBadgeUrl(club.id);
+  if (url) return <img className={className ? `${className} official-badge` : "official-badge"} src={url} alt={label} />;
+  return <BadgePicture className={className} badge={club.badge} label={label} />;
 }
 
 const SHAPES: Record<Badge["shape"], string> = {

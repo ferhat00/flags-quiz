@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { CLUBS } from "./clubs";
 import { clubPool } from "./levels";
+import wikipedia from "./wikipedia.json";
 
 // The ask: a quiz on the shirts and badges of European clubs, getting harder as it goes.
 describe("club data", () => {
@@ -19,5 +20,11 @@ describe("club data", () => {
     expect(clubPool("easy")).toHaveLength(20);
     expect(clubPool("medium")).toHaveLength(34);
     expect(clubPool("hard")).toHaveLength(48);
+  });
+
+  // The ask: official badges, pulled from Wikipedia.
+  it("names one Wikipedia article for each club's official badge, and no article for a club the game lacks", () => {
+    expect(Object.keys(wikipedia).sort()).toEqual(CLUBS.map((club) => club.id).sort());
+    expect(new Set(Object.values(wikipedia)).size).toBe(48);
   });
 });
