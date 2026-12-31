@@ -437,10 +437,12 @@ function Home({
             Music {settings.music ? "on" : "off"}
           </button>
         </div>
-        <button type="button" className="secondary" onClick={onBoard}>
-          Leaderboard
-        </button>
-        <HoldButton label="Hold to reset all players and scores" onConfirm={onReset} />
+        <div className="actions">
+          <button type="button" className="secondary" onClick={onBoard}>
+            Leaderboard
+          </button>
+          <HoldButton label="Hold to reset all players and scores" onConfirm={onReset} />
+        </div>
         <p className="fine">Names, scores and stickers stay in this browser. No ads.</p>
       </div>
     </section>
